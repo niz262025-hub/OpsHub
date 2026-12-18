@@ -1,3 +1,4 @@
+import type { CookieOptions } from '@supabase/ssr';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { resolveSupabasePublicKey, resolveSupabaseUrl } from './supabase-env';
@@ -13,7 +14,7 @@ export async function createSupabaseServerClient() {
       getAll() {
         return cookieStore.getAll();
       },
-      setAll(cookiesToSet) {
+      setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
         // Server Components cannot write cookies; middleware refreshes them
         // before rendering. Route handlers can still persist their changes.
         try {

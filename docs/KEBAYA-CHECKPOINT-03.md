@@ -1,0 +1,62 @@
+# Kebaya Checkpoint 03
+
+## Scope and status
+
+The candidate is an additive storefront at `/kebaya` and an admin portal at
+`/kebaya/admin`. The existing marketplace and historical tables remain in place.
+The earlier 57-test candidate was not present in the accessible repository or
+saved files. Its source and detailed evidence are still needed for a faithful
+merge. The current candidate was developed from the existing main branch.
+
+## Local verification
+
+Run `pnpm test`, `pnpm test:kebaya:db`, `pnpm typecheck`, `pnpm lint` and
+`pnpm build` using the locked dependencies. The database scripts use an isolated
+in-memory PostgreSQL instance with synthetic identities and storage metadata.
+The security rehearsal replays the existing repository migrations and checks
+function grants. The commerce rehearsal tests ownership, stock, payment
+idempotency, fulfillment, returns and a synthetic database snapshot restore.
+It does not test real concurrent connections or restore actual Storage objects.
+
+## Deployment
+
+The SQL files in `supabase/proposals` are proposals. Apply only to the verified
+staging project after reviewing the migration history and existing schema.
+Record the applied migration versions in the repository before promotion.
+Never apply to production without the owner's final approval. Keep Storage
+backups separate from database backups. The image bucket is private and
+published product images are served with short-lived signed URLs.
+
+## Providers
+
+ToyyibPay is sandbox-only. Configure the following server-side values through
+the existing staging secret manager after merchant approval. Do not commit
+values or enable a live endpoint.
+
+- `KEBAYA_PAYMENTS_MODE=sandbox`
+- `TOYYIBPAY_SANDBOX_SECRET`
+- `TOYYIBPAY_SANDBOX_CATEGORY`
+- `KEBAYA_PUBLIC_ORIGIN` (HTTPS preview origin)
+- Existing server-only Supabase service role configuration
+
+The callback validates the documented hash and checks the transaction against
+the provider API before recording a payment. A failed bill creation stays
+claimed for manual reconciliation. Refund requests can be reviewed, but
+actual provider refunds and settlement reconciliation remain unimplemented.
+Atome and EasyParcel have local test doubles only. Their live integration,
+merchant credentials, shipping labels and live tracking require further work.
+EasyParcel order submission can incur shipping charges and is not enabled.
+
+## References
+
+- https://toyyibpay.com/apireference/
+- https://doc.apaylater.com/v2/
+- https://developers.easyparcel.com/my/individual/
+- https://www.toyyibpay.com/pricing-plans/
+
+## Release gates
+
+Hosted RLS and Storage tests, multi-connection stock contention, merchant
+sandbox transactions, provider refunds, shipment reconciliation, browser UAT,
+legal policy approval, SEO/performance checks and verified hosted backup
+coverage are pending. No production promotion is authorized.
