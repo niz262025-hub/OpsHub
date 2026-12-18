@@ -32,6 +32,7 @@ export default async function Admin() {
   const productOptions=products.map(p=>({id:p.id,name:p.name}));
   const paid=orders.filter(o=>o.payment_status==='PAID');
   return <main><h1>Portal admin Kebaya</h1>
+    {fulfillment && <p><a href="/api/kebaya/sales-report">Muat turun laporan jualan CSV</a></p>}
     <section className="grid">{[['Produk',products.length],['Pesanan',orders.length],['Stok rendah',low.length],
       ['Jualan disahkan',formatMYR(paid.reduce((n,o)=>n+Number(o.total_sen),0))]].map(([label,n])=>
       <article className="card" key={label}><small>{label}</small><h2>{n}</h2></article>)}</section>

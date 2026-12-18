@@ -61,3 +61,19 @@ Hosted RLS and Storage tests, multi-connection stock contention, merchant
 sandbox transactions, provider refunds, shipment reconciliation, browser UAT,
 legal policy approval, SEO/performance checks and verified hosted backup
 coverage are pending. No production promotion is authorized.
+
+## Additional candidate features
+
+The storefront has product metadata and private pages are marked noindex.
+The policy page is a draft pending owner details and review. Fulfillment
+staff can export a daily paid-order summary in MYR as a private CSV.
+The dashboard currently displays at most 500 rows per category. Use the
+CSV for the paginated paid-order summary. Neither report represents
+provider settlement reconciliation.
+
+## Operational gaps
+
+Reservation expiry and automatic stock release, provider refunds and
+settlement reconciliation, real Atome and EasyParcel adapters, and
+multi-connection contention testing remain release blockers. No production
+deployment or paid merchant activation was performed.

@@ -3,6 +3,17 @@ import { productImage } from '@/lib/kebaya-data';
 import { formatMYR } from '@/lib/kebaya';
 import { AddVariant } from '../../CartControls';
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+
+export async function generateMetadata({ params }: { params: Promise<{id:string}> }): Promise<Metadata> {
+  const {id}=await params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { robots: { index:false } };
+  const db=await createSupabaseServerClient();
+  const {data}=await db.from('kebaya_products').select('name,description').eq('id',id).eq('published',true).maybeSingle();
+  return data ? {title:data.name,description:String(data.description ?? '').slice(0,160)}
+    : {robots:{index:false}};
+}
+
 
 export default async function Product({ params }: { params: Promise<{id:string}> }) {
   const { id } = await params;

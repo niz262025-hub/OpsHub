@@ -1,6 +1,12 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { kebayaLogout } from '@/lib/kebaya-actions';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
+
+export const metadata: Metadata = {
+  title: { default: 'Kebaya | OpsHub', template: '%s | Kebaya' },
+  description: 'Terokai koleksi kebaya, pilihan saiz dan warna di butik OpsHub.',
+};
 
 export default async function KebayaLayout({ children }: { children: React.ReactNode }) {
   const db = await createSupabaseServerClient();
@@ -30,5 +36,6 @@ export default async function KebayaLayout({ children }: { children: React.React
       </nav>
     </header>
     {children}
+    <footer style={{maxWidth:1150,margin:"auto",padding:20}}><Link href="/kebaya/policies">Dasar kedai</Link></footer>
   </div>;
 }
