@@ -26,6 +26,7 @@ try {
     create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);
     alter table storage.objects enable row level security;`);
   await db.exec(await readFile('supabase/migrations/20261218220155_kebaya_commerce_checkpoint_03.sql','utf8'));
+  await db.exec(await readFile('supabase/migrations/20261218222042_kebaya_expired_reservations.sql','utf8'));
   await db.query('insert into auth.users values($1),($2)',[buyer,other]);
   const product=(await one("insert into kebaya_products(name,published) values('Test kebaya',true) returning id")).id;
   const variant=(await one("insert into kebaya_variants(product_id,sku,size,colour,price_sen,stock) values($1,'TEST','M','Red',12500,2) returning id",[product])).id;
@@ -50,6 +51,7 @@ try {
     await db.query('update kebaya_variants set stock=50 where id=$1',[variant]);
     assert.equal((await one('select stock from kebaya_variants where id=$1',[variant])).stock,0);
   });
+  await check('customer cannot release reservations',async()=>await assert.rejects(()=>one('select kebaya_release_expired($1)',[order])));
   await check('customer cannot fulfill',async()=>await assert.rejects(()=>one("select kebaya_fulfill($1,'PROCESSING','','')",[order])));
   await identity(other);
   await check('other customer cannot read order or lines',async()=>{
@@ -81,6 +83,35 @@ try {
   await identity(buyer);
   await check('owner can request return',async()=>assert.ok((await one("select kebaya_request_return($1,'Test reason') as id",[order])).id));
   await check('customer cannot record payment',async()=>await assert.rejects(()=>one("select kebaya_record_payment($1,'bill123','event2',25800,'PAID')",[order])));
+  await identity(buyer,'yes');
+  await check('delivered orders cannot be released',async()=>{
+    // The first order is already delivered, so it must never be released.
+    assert.equal((await one('select kebaya_release_expired($1) as ok',[order])).ok,false);
+  });
+  await db.exec('reset role');
+  await db.exec('update kebaya_variants set stock=2');
+  await identity(buyer);
+  const expired=(await checkout('55555555-5555-4555-8555-555555555555',JSON.stringify([{variant_id:variant,quantity:1}]))).id;
+  await db.exec('reset role');
+  await db.query("update kebaya_orders set reserved_until=now()-interval '1 minute' where id=$1",[expired]);
+  await identity(buyer,'yes');
+  await check('expired reservation restores stock once',async()=>{
+    assert.equal((await one('select kebaya_release_expired($1) as ok',[expired])).ok,true);
+    assert.equal((await one('select kebaya_release_expired($1) as ok',[expired])).ok,false);
+    assert.equal((await one('select stock from kebaya_variants where id=$1',[variant])).stock,2);
+  });
+  await db.exec('reset role');
+  await identity(buyer);
+  const linked=(await checkout('66666666-6666-4666-8666-666666666666',JSON.stringify([{variant_id:variant,quantity:1}]))).id;
+  await db.exec('reset role; set role service_role');
+  await one('select kebaya_claim_payment($1,$2)',[linked,buyer]);
+  await db.exec('reset role');
+  await db.query("update kebaya_orders set reserved_until=now()-interval '1 minute' where id=$1",[linked]);
+  await identity(buyer,'yes');
+  await check('provider-linked reservations require reconciliation',async()=>{
+    assert.equal((await one('select kebaya_release_expired($1) as ok',[linked])).ok,false);
+    assert.equal((await one('select stock from kebaya_variants where id=$1',[variant])).stock,1);
+  });
   await db.exec('reset role');
   await check('isolated synthetic snapshot restores',async()=>{
     const snapshot=await db.dumpDataDir();

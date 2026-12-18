@@ -176,3 +176,10 @@ export async function assignStaff(form: FormData) {
   if (error) throw new Error(error.message);
   revalidatePath('/kebaya','layout');
 }
+
+export async function releaseExpired(form: FormData) {
+  const db=await admin('FULFILLMENT');
+  const {data,error}=await db.rpc('kebaya_release_expired',{order_key:field(form,'order')});
+  if (error || data!==true) throw new Error('Tempahan tidak layak dilepaskan. Semak pembayaran dahulu.');
+  revalidatePath('/kebaya','layout');
+}

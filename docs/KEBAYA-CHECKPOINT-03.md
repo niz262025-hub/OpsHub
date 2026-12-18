@@ -73,7 +73,12 @@ provider settlement reconciliation.
 
 ## Operational gaps
 
-Reservation expiry and automatic stock release, provider refunds and
+Automatic reservation expiry processing, provider refunds and
 settlement reconciliation, real Atome and EasyParcel adapters, and
 multi-connection contention testing remain release blockers. No production
 deployment or paid merchant activation was performed.
+
+The staging migration 20261218222042 adds an administrator-authorized
+manual release for expired reservations with no provider claim. It is
+idempotent. Provider-linked reservations require reconciliation. No
+automatic scheduler is enabled.

@@ -1,5 +1,5 @@
 import { createSupabaseServerClient } from '@/lib/supabase-server';
-import { adminSave, uploadProductImage, fulfill, reviewReturn, assignStaff } from '@/lib/kebaya-actions';
+import { adminSave, uploadProductImage, fulfill, reviewReturn, assignStaff, releaseExpired } from '@/lib/kebaya-actions';
 import { formatMYR } from '@/lib/kebaya';
 import Link from 'next/link';
 
@@ -81,6 +81,9 @@ export default async function Admin() {
     {fulfillment && <><section><h2>Pesanan dan penghantaran</h2>{orders.map(o=><article className="card" key={o.id}>
       <p>{o.id} · {formatMYR(o.total_sen)} · {o.payment_status} · {o.order_status}</p>
       <p>{o.courier} {o.tracking_number}</p>
+      {o.order_status==='RESERVED' && o.payment_status==='PENDING' && !o.provider
+        && new Date(o.reserved_until).getTime()<=Date.now() && <form action={releaseExpired}>
+          <input type="hidden" name="order" value={o.id}/><button>Lepaskan stok tempahan tamat</button></form>}
       {o.payment_status==='PAID' && ['RESERVED','PROCESSING','SHIPPED'].includes(o.order_status) &&
         <form className="stack" action={fulfill}><input type="hidden" name="order" value={o.id}/>
           <input type="hidden" name="state" value={({RESERVED:'PROCESSING',PROCESSING:'SHIPPED',SHIPPED:'DELIVERED'} as Record<string,string>)[String(o.order_status)] ?? ''}/>
