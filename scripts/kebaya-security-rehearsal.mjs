@@ -13,12 +13,12 @@ try {
     create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text,owner uuid);
     create function storage.foldername(text) returns text[] language sql as $$select string_to_array($1,'/')$$;
     alter table storage.objects enable row level security;`);
-  for (const file of (await readdir('supabase/migrations')).filter(x=>x.endsWith('.sql')).sort()) {
+  for (const file of (await readdir('supabase/migrations')).filter(x=>x.endsWith('.sql') && !x.startsWith('202612')).sort()) {
     // PostgreSQL requires enum additions to commit before they are used.
     if (file.startsWith('202609010001')) await db.exec("alter type user_role add value if not exists 'CUSTOMER'");
     await db.exec(await readFile('supabase/migrations/'+file,'utf8'));
   }
-  await db.exec(await readFile('supabase/proposals/kebaya_security_hardening.sql','utf8'));
+  await db.exec(await readFile('supabase/migrations/20261218220149_kebaya_legacy_rpc_hardening.sql','utf8'));
   for (const name of ['adjust_product_inventory_for_order(uuid,integer)','order_inventory_locked(uuid,integer)',
     'create_customer_profile_for_user(uuid,text,text,text,text)','bootstrap_staging_admin(uuid)']) {
     for (const role of ['anon','authenticated']) {

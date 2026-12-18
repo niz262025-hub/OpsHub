@@ -1,5 +1,4 @@
 -- Staging proposal. Review and rehearse before applying.
-begin;
 
 -- The order function owns this internal stock adjustment. Never expose it as an RPC.
 create or replace function public.adjust_product_inventory_for_order(p_product_id uuid, p_quantity integer)
@@ -101,5 +100,3 @@ revoke all on function public.bootstrap_staging_admin(uuid) from public, anon, a
 grant execute on function public.bootstrap_staging_admin(uuid) to service_role;
 revoke all on function public.create_order_for_product(uuid, uuid, integer) from public, anon;
 grant execute on function public.create_order_for_product(uuid, uuid, integer) to authenticated;
-commit;
-

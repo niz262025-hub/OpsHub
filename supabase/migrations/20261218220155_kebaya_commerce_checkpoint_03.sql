@@ -1,5 +1,4 @@
 -- Proposed isolated commerce schema. Rehearse before deployment.
-begin;
 
 create table public.kebaya_categories (
   id uuid primary key default gen_random_uuid(),
@@ -316,10 +315,9 @@ end;
 $fn$;
 revoke all on function public.kebaya_fulfill(uuid,text,text,text) from public, anon;
 grant execute on function public.kebaya_fulfill(uuid,text,text,text) to authenticated;
-commit;
 
 -- Storage policies are applied with the commerce schema after rehearsal.
-begin;
+
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values ('kebaya-product-images','kebaya-product-images',false,5242880,array['image/jpeg','image/png','image/webp']);
 create policy kebaya_image_read on storage.objects for select using (
@@ -330,11 +328,10 @@ create policy kebaya_image_read on storage.objects for select using (
 create policy kebaya_image_admin on storage.objects for all to authenticated
   using(bucket_id='kebaya-product-images' and public.kebaya_has_role('CATALOG'))
   with check(bucket_id='kebaya-product-images' and public.kebaya_has_role('CATALOG'));
-commit;
 
 -- Provider writes are restricted to the trusted server. A failed bill creation
 -- remains claimed for manual reconciliation to avoid duplicate bills.
-begin;
+
 create function public.kebaya_claim_payment(order_key uuid, buyer_key uuid)
 returns boolean language plpgsql security definer set search_path = '' as $fn$
 begin
@@ -380,7 +377,6 @@ revoke all on function public.kebaya_claim_payment(uuid,uuid), public.kebaya_bin
   public.kebaya_record_payment(uuid,text,text,integer,text) from public, anon, authenticated;
 grant execute on function public.kebaya_claim_payment(uuid,uuid), public.kebaya_bind_payment(uuid,text),
   public.kebaya_record_payment(uuid,text,text,integer,text) to service_role;
-commit;
 
 -- Trusted server access for provider reconciliation.
 grant all on public.kebaya_orders, public.kebaya_order_lines, public.kebaya_payment_events, public.kebaya_variants to service_role;

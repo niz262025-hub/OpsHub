@@ -25,7 +25,7 @@ try {
     create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
     create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);
     alter table storage.objects enable row level security;`);
-  await db.exec(await readFile('supabase/proposals/kebaya_commerce.sql','utf8'));
+  await db.exec(await readFile('supabase/migrations/20261218220155_kebaya_commerce_checkpoint_03.sql','utf8'));
   await db.query('insert into auth.users values($1),($2)',[buyer,other]);
   const product=(await one("insert into kebaya_products(name,published) values('Test kebaya',true) returning id")).id;
   const variant=(await one("insert into kebaya_variants(product_id,sku,size,colour,price_sen,stock) values($1,'TEST','M','Red',12500,2) returning id",[product])).id;

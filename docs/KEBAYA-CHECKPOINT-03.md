@@ -20,9 +20,10 @@ It does not test real concurrent connections or restore actual Storage objects.
 
 ## Deployment
 
-The SQL files in `supabase/proposals` are proposals. Apply only to the verified
-staging project after reviewing the migration history and existing schema.
-Record the applied migration versions in the repository before promotion.
+The two 20261218220149 and 20261218220155 migrations were applied to
+`opshub-staging` and recorded here. Review migration history and existing
+schema before any further deployment. The older hosted migration history
+differs from the repository and requires reconciliation before production.
 Never apply to production without the owner's final approval. Keep Storage
 backups separate from database backups. The image bucket is private and
 published product images are served with short-lived signed URLs.
