@@ -82,3 +82,8 @@ The staging migration 20261218222042 adds an administrator-authorized
 manual release for expired reservations with no provider claim. It is
 idempotent. Provider-linked reservations require reconciliation. No
 automatic scheduler is enabled.
+
+Failed payment attempts remain pending for reconciliation because a provider
+bill may still be payable. A later verified successful transaction can
+complete the order. Provider-linked stock is never released by the
+unclaimed-reservation action.

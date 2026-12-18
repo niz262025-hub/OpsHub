@@ -17,7 +17,9 @@ export async function POST(request: Request) {
   try {
     const rows=await toyyibApi('getBillTransactions',{userSecretKey:config.secret,billCode:code});
     const verified=verifiedToyyibTransaction(rows,order,row.total_sen);
-    if (!verified || (status==='1' && verified!=='PAID') || (status==='3' && verified!=='FAILED'))
+    // An unsuccessful attempt does not prove the bill cannot be paid later.
+    // Keep its stock reserved until the provider bill is reconciled.
+    if (status!=='1' || verified!=='PAID')
       return new Response('Pending verification',{status:202});
     const result=await config.db.rpc('kebaya_record_payment',{order_key:order,bill_code:code,
       event_key:code+':'+ref+':'+status,verified_amount:row.total_sen,verified_status:verified});

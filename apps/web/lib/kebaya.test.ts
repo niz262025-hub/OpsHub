@@ -30,6 +30,8 @@ describe('ToyyibPay verification',()=>{
     expect(verifiedToyyibTransaction(rows,'other',1250)).toBeNull();
     expect(verifiedToyyibTransaction(rows,'order',1251)).toBeNull();
     expect(verifiedToyyibTransaction([{...rows[0],billpaymentStatus:'2'}],'order',1250)).toBeNull();
+    expect(verifiedToyyibTransaction([{...rows[0],billpaymentStatus:'3'},...rows],'order',1250)).toBe('PAID');
+    expect(verifiedToyyibTransaction([{...rows[0],billpaymentStatus:'3'}],'order',1250)).toBe('FAILED');
   });
 });
 describe('Atome local test double',()=>{

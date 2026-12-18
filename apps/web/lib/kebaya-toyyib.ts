@@ -15,11 +15,12 @@ export function ringgitToSen(value: unknown): number | null {
 
 export function verifiedToyyibTransaction(rows: unknown, order: string, total: number) {
   if (!Array.isArray(rows)) return null;
+  let failed=false;
   for (const row of rows) {
     if (!row || typeof row !== 'object' || row.billExternalReferenceNo !== order
       || ringgitToSen(row.billpaymentAmount) !== total) continue;
     if (row.billpaymentStatus === '1') return 'PAID' as const;
-    if (row.billpaymentStatus === '3') return 'FAILED' as const;
+    if (row.billpaymentStatus === '3') failed=true;
   }
-  return null;
+  return failed ? 'FAILED' as const : null;
 }
